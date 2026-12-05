@@ -15,9 +15,9 @@ for s in range(64):
   a.append(x*8+y if 0<=x<8 and 0<=y<8 else -1)
   b.append((x*8+y,X*8+Y) if 0<=X<8 and 0<=Y<8 else (-1,-1))
  SP.append(a);JP.append(b)
-Z=[(i+1)*0x9E3779B97F4A7C15%2**64 for i in range(257)]
+Z=[i*0x9E3779B97F4A7C15%2**64 for i in range(1,258)]
 B=[0]*64;SD=0;H=0;N=0;TT={};KL=[[0,0] for _ in range(64)];HS=[0]*4096
-BUD=25000;K=230;X=Exception
+BUD=18000;K=230;X=Exception
 def dirs(v):return (0,1) if v==1 else (2,3) if v==3 else (0,1,2,3)
 def jf(s,v,p,c,o):
  g=0
@@ -37,7 +37,7 @@ def gen(tt=None,pl=0,q=0):
  if o:
   r=[]
   for p,c in o:
-   v=B[p[0]];sc=1000+sum(100 if cv in(1,3) else K for _,cv in c)-(5 if v in(2,4) else 0)
+   v=B[p[0]];sc=1000+sum(100 if cv%2 else K for _,cv in c)-(5 if v in(2,4) else 0)
    if (v==1 and p[-1]>55) or (v==3 and p[-1]<8):sc+=500
    if p==tt:sc=100000
    r.append((sc,p,c))
@@ -75,7 +75,7 @@ def E():
  for i in range(64):
   v=B[i]
   if v:
-   r=i>>3;f=i&7;c=4 if 3<=f<=4 else 0;g=(4-max(abs(r-3),abs(f-3)))*2
+   r=i>>3;f=i&7;c=4*(3<=f<=4);g=(4-max(abs(r-3),abs(f-3)))*2
    if v==1:s+=100+6*r+c+(6 if r==0 else 0)
    elif v==2:s+=K+g
    elif v==3:s-=100+6*(7-r)+c+(6 if r==7 else 0)
@@ -117,6 +117,7 @@ def S(d,a,b,pl):
  return bv
 def best():
  global N,H,SD
+ if len(TT)>1e5:TT.clear()
  mv=gen(None,0)
  if len(mv)==1:return mv[0][1]
  bm=mv[0][1];sb=B[:];sh=H;ss=SD
