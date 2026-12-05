@@ -18,7 +18,7 @@ for s in range(64):
 Z=[i*0x9E3779B97F4A7C15%2**64 for i in range(1,258)]
 B=[0]*64;SD=0;H=0;N=0;TT={};KL=[[0,0] for _ in range(64)];HS=[0]*4096
 BUD=25000;K=230;X=Exception
-def dirs(v):return (0,1) if v==1 else (2,3) if v==3 else (0,1,2,3)
+def dirs(v):return(0,1)if v<2 else(2,3)if v==3 else(0,1,2,3)
 def jf(s,v,p,c,o):
  g=0
  for k in dirs(v):
@@ -37,7 +37,7 @@ def gen(tt=None,pl=0,q=0):
  if o:
   r=[]
   for p,c in o:
-   v=B[p[0]];sc=1000+sum(100 if cv%2 else K for _,cv in c)-(5 if v in(2,4) else 0)
+   v=B[p[0]];sc=1000+sum(100 if cv%2 else K for _,cv in c)
    if (v==1 and p[-1]>55) or (v==3 and p[-1]<8):sc+=500
    if p==tt:sc=100000
    r.append((sc,p,c))
@@ -103,9 +103,9 @@ def S(d,a,b,pl):
  if d<=0:return Q(a,b,pl)
  mv=gen(e[3] if e else None,pl)
  if not mv:return -10000+pl
- a0=a;bp=None;bv=-99999
+ a0=a;bp=None;bv=-99999;i=0
  for sc,p,c in mv:
-  st=mk(p,c);v=-S(d-1,-b,-a,pl+1);un(st)
+  i+=1;st=mk(p,c);v=-S(d-1-(i>2 and not c and d>2),-b,-a,pl+1);un(st)
   if v>bv:bv=v;bp=p
   if v>a:a=v
   if a>=b:
