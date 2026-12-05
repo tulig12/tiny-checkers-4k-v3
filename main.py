@@ -17,7 +17,7 @@ for s in range(64):
  SP.append(a);JP.append(b)
 Z=[i*0x9E3779B97F4A7C15%2**64 for i in range(1,258)]
 B=[0]*64;SD=0;H=0;N=0;TT={};KL=[[0,0] for _ in range(64)];HS=[0]*4096
-BUD=25000;K=300;X=Exception
+BUD=25000;K=230;X=Exception
 def dirs(v):return (0,1) if v==1 else (2,3) if v==3 else (0,1,2,3)
 def jf(s,v,p,c,o):
  g=0
