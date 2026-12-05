@@ -15,10 +15,9 @@ for s in range(64):
   a.append(x*8+y if 0<=x<8 and 0<=y<8 else -1)
   b.append((x*8+y,X*8+Y) if 0<=X<8 and 0<=Y<8 else (-1,-1))
  SP.append(a);JP.append(b)
-Z=[(i+1)*0x9E3779B97F4A7C15&0xFFFFFFFFFFFFFFFF for i in range(257)]
+Z=[(i+1)*0x9E3779B97F4A7C15%2**64 for i in range(257)]
 B=[0]*64;SD=0;H=0;N=0;TT={};KL=[[0,0] for _ in range(64)];HS=[0]*4096
-BUD=25000;K=230
-class X(Exception):pass
+BUD=25000;K=230;X=Exception
 def dirs(v):return (0,1) if v==1 else (2,3) if v==3 else (0,1,2,3)
 def jf(s,v,p,c,o):
  g=0
@@ -76,11 +75,11 @@ def E():
  for i in range(64):
   v=B[i]
   if v:
-   r=i>>3;f=i&7
-   if v==1:s+=100+6*r+(4 if 3<=f<=4 else 0)+(6 if r==0 else 0)
-   elif v==2:s+=K+(4-max(abs(r-3),abs(f-3)))*2
-   elif v==3:s-=100+6*(7-r)+(4 if 3<=f<=4 else 0)+(6 if r==7 else 0)
-   else:s-=K+(4-max(abs(r-3),abs(f-3)))*2
+   r=i>>3;f=i&7;c=4 if 3<=f<=4 else 0;g=(4-max(abs(r-3),abs(f-3)))*2
+   if v==1:s+=100+6*r+c+(6 if r==0 else 0)
+   elif v==2:s+=K+g
+   elif v==3:s-=100+6*(7-r)+c+(6 if r==7 else 0)
+   else:s-=K+g
  return (s if SD==0 else -s)+5
 def Q(a,b,pl):
  global N
@@ -100,10 +99,7 @@ def S(d,a,b,pl):
  N+=1
  if N>BUD:raise X
  e=TT.get(H)
- if e and e[0]>=d:
-  if e[1]==0:return e[2]
-  if e[1]==1 and e[2]>=b:return e[2]
-  if e[1]==2 and e[2]<=a:return e[2]
+ if e and e[0]>=d and (e[1]==0 or e[1]==1 and e[2]>=b or e[1]==2 and e[2]<=a):return e[2]
  if d<=0:return Q(a,b,pl)
  mv=gen(e[3] if e else None,pl)
  if not mv:return -10000+pl
@@ -120,30 +116,30 @@ def S(d,a,b,pl):
  TT[H]=(d,2 if bv<=a0 else 0,bv,bp)
  return bv
 def best():
- global N
+ global N,H,SD
  mv=gen(None,0)
  if len(mv)==1:return mv[0][1]
- bm=mv[0][1]
+ bm=mv[0][1];sb=B[:];sh=H;ss=SD
  for d in range(4,13):
   N=0
   try:
-   mv.sort(key=lambda m:m[1]!=bm);a=-99999
+   mv=gen(bm,0);a=-99999
    for sc,p,c in mv:
     st=mk(p,c);v=-S(d-1,-99999,-a,1);un(st)
     if v>a:a=v;bm=p
   except X:break
+ B[:]=sb;H=sh;SD=ss
  return bm
 def parse(p):
  global B,H,SD
  B=[0]*64;H=0;f=p.split()
  for i,ch in enumerate(f[0]):
   if ch!='.':
-   s=(i//4)*8+(i%4)*2+(i//4)%2;v={'b':1,'B':2,'w':3,'W':4}[ch];B[s]=v;H^=Z[s*4+v-1]
+   s=(i//4)*8+(i%4)*2+(i//4)%2;v=' bBwW'.index(ch);B[s]=v;H^=Z[s*4+v-1]
  SD=0 if f[1]=='b' else 1
  if SD:H^=Z[256]
-def ms(p):return ''.join(chr(97+(s&7))+str((s>>3)+1) for s in p)
 def choose(g):
- parse(g['position']);s=ms(best())
+ parse(g['position']);s=''.join(chr(97+(x&7))+str((x>>3)+1) for x in best())
  return s if s in g['legal_moves'] else g['legal_moves'][0]
 if __name__=='__main__':
  while 1:
